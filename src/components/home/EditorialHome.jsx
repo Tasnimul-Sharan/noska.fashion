@@ -38,9 +38,8 @@ const featurePanels = [
     href: "/collections/eid-edit",
     height: "min-h-[72vh]",
     imageClassName: "object-[52%_32%]",
-    logoPosition: "right-[-2rem] top-[14%]",
+    logoPosition: "right-0 top-[8%]",
     textPosition: "items-end justify-end text-right",
-    logoTone: "text-white",
   },
   {
     collection: "Moonlit Edit",
@@ -50,9 +49,8 @@ const featurePanels = [
     href: "/collections/moonlit-edit",
     height: "min-h-[78vh]",
     imageClassName: "object-[48%_30%]",
-    logoPosition: "left-[-1rem] bottom-[8%]",
+    logoPosition: "left-0 top-[8%]",
     textPosition: "items-start justify-end text-left",
-    logoTone: "text-white",
   },
   {
     collection: "Sunset Resort",
@@ -62,9 +60,8 @@ const featurePanels = [
     href: "/collections/sunset-resort",
     height: "min-h-[74vh]",
     imageClassName: "object-[48%_40%]",
-    logoPosition: "right-[-3rem] bottom-[6%]",
+    logoPosition: "right-0 top-[8%]",
     textPosition: "items-end justify-end text-right",
-    logoTone: "text-white",
   },
 ];
 
@@ -84,17 +81,24 @@ function collectionHref(title) {
   return `/collections/${slugifyCollection(title)}`;
 }
 
-function NoskaMark({ className = "", tone = "text-white" }) {
+function NoskaMark({ className = "" }) {
   return (
     <motion.div
-      className={`noska-home-mark pointer-events-none absolute z-10 select-none font-serif font-semibold uppercase ${tone} ${className}`}
+      className={`noska-home-mark pointer-events-none absolute z-10 select-none ${className}`}
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.35 }}
       transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
       aria-hidden="true"
     >
-      Noska
+      <Image
+        src="/noska-wordmark-transparent.png"
+        alt=""
+        width={2038}
+        height={772}
+        sizes="(min-width: 1280px) 66rem, (min-width: 1024px) 54rem, (min-width: 640px) 36rem, 22rem"
+        className="block h-auto w-full"
+      />
     </motion.div>
   );
 }
@@ -127,7 +131,7 @@ export function EditorialHome() {
           ))}
         </motion.div>
 
-        <NoskaMark className="-right-10 top-[18%] md:-right-16 md:top-[20%]" />
+        <NoskaMark className="right-0 top-[18%] md:top-[20%]" />
         <motion.div
           className="absolute bottom-8 left-4 z-20 max-w-xs text-[11px] font-semibold uppercase leading-5 tracking-[0.12em] text-[#151515] drop-shadow-[0_1px_10px_rgba(255,255,255,0.78)] sm:left-6 lg:left-8"
           initial={{ opacity: 0, y: 16 }}
@@ -185,7 +189,7 @@ export function EditorialHome() {
             className={`object-cover ${panel.imageClassName}`}
           />
           <div className="absolute inset-0 bg-black/10" />
-          <NoskaMark className={panel.logoPosition} tone={panel.logoTone} />
+          <NoskaMark className={`noska-home-mark--panel ${panel.logoPosition}`} />
 
           <motion.div
             className={`relative z-20 flex min-h-[inherit] flex-col px-4 pb-10 pt-24 sm:px-6 lg:px-8 ${panel.textPosition}`}
