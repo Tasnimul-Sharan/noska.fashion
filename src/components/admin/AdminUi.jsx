@@ -34,7 +34,7 @@ export function StatusBadge({ children, tone = "neutral" }) {
     soft: "bg-[#231f20]/[0.07] text-[#231f20]",
     outline: "border border-[#231f20]/30 bg-white text-[#231f20]",
   };
-  return <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-[11px] font-bold ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex h-6 w-fit shrink-0 items-center whitespace-nowrap rounded-full px-2.5 text-[11px] font-bold ${tones[tone]}`}>{children}</span>;
 }
 
 export function EmptyState({ icon: Icon, title, description }) {

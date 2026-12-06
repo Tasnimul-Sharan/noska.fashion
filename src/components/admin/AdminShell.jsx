@@ -54,8 +54,8 @@ export function AdminShell({ children }) {
 
   const title = pageTitles[router.pathname] || (router.pathname === "/admin/products/[id]" ? "Edit product" : "Admin");
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     router.replace("/admin/login");
   };
 
@@ -135,8 +135,8 @@ function Sidebar({ pathname, onLogout, onNavigate, can }) {
       </nav>
       <div className="mt-auto border-t border-white/10 pt-4">
         <div className="mb-3 rounded-lg border border-white/10 p-3">
-          <div className="flex items-center gap-2 text-xs font-semibold"><span className="h-2 w-2 rounded-full bg-white" /> Mock data mode</div>
-          <p className="mt-1 text-[11px] leading-4 text-white/45">Supabase and Cloudinary ready for connection.</p>
+          <div className="flex items-center gap-2 text-xs font-semibold"><span className="h-2 w-2 rounded-full bg-white" /> Live workspace</div>
+          <p className="mt-1 text-[11px] leading-4 text-white/45">Connected to Neon Postgres &amp; Cloudinary.</p>
         </div>
         <button className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-white/60 hover:bg-white/10 hover:text-white" onClick={onLogout}><LogOut size={17} /> Log out</button>
       </div>

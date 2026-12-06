@@ -13,7 +13,7 @@ export default function AdminInventoryPage() {
   const stockTotal = products.reduce((sum, product) => sum + product.stock, 0);
 
   return <AdminShell>
-    <PageHeading eyebrow="Operations" title="Inventory" description="Keep catalog quantities accurate. Mock changes are saved automatically on this device." />
+    <PageHeading eyebrow="Operations" title="Inventory" description="Keep catalog quantities accurate. Stock updates are saved to Neon Postgres." />
     <section className="mt-6 grid gap-3 sm:grid-cols-3"><Metric label="Total units" value={stockTotal} /><Metric label="Low stock products" value={products.filter((item) => item.stock > 0 && item.stock <= 8).length} /><Metric label="Out of stock" value={products.filter((item) => item.stock === 0).length} /></section>
     <section className="mt-5 overflow-hidden rounded-lg border border-[#231f20]/10 bg-white">
       <div className="grid gap-3 border-b border-[#231f20]/10 p-4 sm:grid-cols-[minmax(220px,1fr)_180px]"><SearchField value={query} onChange={setQuery} placeholder="Search product or SKU" /><select className="h-10 rounded-lg border border-[#231f20]/15 bg-white px-3 text-sm" value={mode} onChange={(event) => setMode(event.target.value)}><option>All</option><option>Low stock</option><option>Out of stock</option></select></div>

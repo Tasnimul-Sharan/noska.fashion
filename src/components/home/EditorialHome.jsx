@@ -1,69 +1,9 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  formatCurrency,
-  getCollectionBySlug,
-  getProductBySlug,
-  slugifyCollection,
-} from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
+import { formatCurrency, slugifyCollection } from "@/data/products";
 import { fadeIn, fadeUp, staggerContainer } from "@/lib/motion";
-
-const product = (slug) => getProductBySlug(slug);
-
-const heroTiles = [
-  {
-    product: product("noor-embroidered-anarkali"),
-    className: "md:col-span-7 md:row-span-2",
-    imageClassName: "object-[50%_34%]",
-  },
-  {
-    product: product("selene-velvet-midi"),
-    className: "md:col-span-5",
-    imageClassName: "object-[50%_28%]",
-  },
-  {
-    product: product("elara-metallic-slip"),
-    className: "md:col-span-5",
-    imageClassName: "object-[50%_42%]",
-  },
-];
-
-const featurePanels = [
-  {
-    collection: "Eid Edit",
-    label: "Woman",
-    kicker: "Festive arrivals",
-    product: product("noor-embroidered-anarkali"),
-    href: "/collections/eid-edit",
-    height: "min-h-[72vh]",
-    imageClassName: "object-[52%_32%]",
-    logoPosition: "right-0 top-[8%]",
-    textPosition: "items-end justify-end text-right",
-  },
-  {
-    collection: "Moonlit Edit",
-    label: "Evening",
-    kicker: "Satin and velvet silhouettes",
-    product: product("selene-velvet-midi"),
-    href: "/collections/moonlit-edit",
-    height: "min-h-[78vh]",
-    imageClassName: "object-[48%_30%]",
-    logoPosition: "left-0 top-[8%]",
-    textPosition: "items-start justify-end text-left",
-  },
-  {
-    collection: "Sunset Resort",
-    label: "Resort",
-    kicker: "Light dresses for warm days",
-    product: product("maeve-pleated-maxi"),
-    href: "/collections/sunset-resort",
-    height: "min-h-[74vh]",
-    imageClassName: "object-[48%_40%]",
-    logoPosition: "right-0 top-[8%]",
-    textPosition: "items-end justify-end text-right",
-  },
-];
 
 const collectionLinks = [
   "Moonlit Edit",
@@ -104,6 +44,69 @@ function NoskaMark({ className = "" }) {
 }
 
 export function EditorialHome() {
+  const { products, collections, getProductBySlug } = useCatalog();
+  const pick = (slug, idx) => getProductBySlug(slug) || products[idx] || null;
+
+  const heroTiles = [
+    {
+      product: pick("noor-embroidered-anarkali", 1),
+      className: "md:col-span-7 md:row-span-2",
+      imageClassName: "object-[50%_34%]",
+    },
+    {
+      product: pick("selene-velvet-midi", 4),
+      className: "md:col-span-5",
+      imageClassName: "object-[50%_28%]",
+    },
+    {
+      product: pick("elara-metallic-slip", 8),
+      className: "md:col-span-5",
+      imageClassName: "object-[50%_42%]",
+    },
+  ].filter((tile) => tile.product);
+
+  const featurePanels = [
+    {
+      collection: "Eid Edit",
+      label: "Woman",
+      kicker: "Festive arrivals",
+      product: pick("noor-embroidered-anarkali", 1),
+      href: "/collections/eid-edit",
+      height: "min-h-[72vh]",
+      imageClassName: "object-[52%_32%]",
+      logoPosition: "right-0 top-[8%]",
+      textPosition: "items-end justify-end text-right",
+    },
+    {
+      collection: "Moonlit Edit",
+      label: "Evening",
+      kicker: "Satin and velvet silhouettes",
+      product: pick("selene-velvet-midi", 0),
+      href: "/collections/moonlit-edit",
+      height: "min-h-[78vh]",
+      imageClassName: "object-[48%_30%]",
+      logoPosition: "left-0 top-[8%]",
+      textPosition: "items-start justify-end text-left",
+    },
+    {
+      collection: "Sunset Resort",
+      label: "Resort",
+      kicker: "Light dresses for warm days",
+      product: pick("maeve-pleated-maxi", 3),
+      href: "/collections/sunset-resort",
+      height: "min-h-[74vh]",
+      imageClassName: "object-[48%_40%]",
+      logoPosition: "right-0 top-[8%]",
+      textPosition: "items-end justify-end text-right",
+    },
+  ].filter((panel) => panel.product);
+
+  const knitFeature = pick("serein-knit-daydress", 5);
+  const workwearPair = [
+    pick("aria-tailored-wrap", 2),
+    pick("iris-utility-shirt-dress", 6),
+  ].filter(Boolean);
+
   return (
     <div className="bg-white text-[#151515]">
       <section className="relative min-h-screen overflow-hidden bg-white">
@@ -213,46 +216,48 @@ export function EditorialHome() {
         </section>
       ))}
 
-      <section className="relative grid min-h-[62vh] place-items-center overflow-hidden bg-white px-4 py-20 text-center">
-        <motion.div
-          className="relative z-10"
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.4 }}
-          variants={staggerContainer}
-        >
+      {knitFeature && (
+        <section className="relative grid min-h-[62vh] place-items-center overflow-hidden bg-white px-4 py-20 text-center">
           <motion.div
-            className="relative mx-auto h-72 w-48 overflow-hidden sm:h-96 sm:w-64"
-            variants={fadeUp}
+            className="relative z-10"
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.4 }}
+            variants={staggerContainer}
           >
-            <Image
-              src={product("serein-knit-daydress").image}
-              alt={product("serein-knit-daydress").name}
-              fill
-              sizes="(min-width: 640px) 16rem, 12rem"
-              className="object-cover object-[50%_25%]"
-            />
-          </motion.div>
-          <motion.h2
-            className="relative -mt-12 font-serif text-5xl font-semibold uppercase tracking-normal text-[#5269ff] sm:-mt-16 sm:text-7xl lg:text-8xl"
-            variants={fadeUp}
-          >
-            Soft Hours
-          </motion.h2>
-          <motion.div variants={fadeUp}>
-            <Link
-              href={collectionHref("Soft Hours")}
-              className="mt-5 inline-block border-b border-[#5269ff] pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5269ff]"
+            <motion.div
+              className="relative mx-auto h-72 w-48 overflow-hidden sm:h-96 sm:w-64"
+              variants={fadeUp}
             >
-              Knit day dresses
-            </Link>
+              <Image
+                src={knitFeature.image}
+                alt={knitFeature.name}
+                fill
+                sizes="(min-width: 640px) 16rem, 12rem"
+                className="object-cover object-[50%_25%]"
+              />
+            </motion.div>
+            <motion.h2
+              className="relative -mt-12 font-serif text-5xl font-semibold uppercase tracking-normal text-[#5269ff] sm:-mt-16 sm:text-7xl lg:text-8xl"
+              variants={fadeUp}
+            >
+              Soft Hours
+            </motion.h2>
+            <motion.div variants={fadeUp}>
+              <Link
+                href={collectionHref("Soft Hours")}
+                className="mt-5 inline-block border-b border-[#5269ff] pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5269ff]"
+              >
+                Knit day dresses
+              </Link>
+            </motion.div>
           </motion.div>
-        </motion.div>
-      </section>
+        </section>
+      )}
 
       <section className="relative min-h-[70vh] overflow-hidden bg-[#d9e3ec]">
         <div className="absolute inset-0 grid md:grid-cols-2">
-          {[product("aria-tailored-wrap"), product("iris-utility-shirt-dress")].map((item) => (
+          {workwearPair.map((item) => (
             <div key={item.id} className="relative min-h-[35vh] overflow-hidden">
               <Image
                 src={item.image}
@@ -315,8 +320,8 @@ export function EditorialHome() {
             className="grid gap-x-8 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.12em] sm:grid-cols-2"
             variants={staggerContainer}
           >
-            {collectionLinks.map((title) => {
-              const collection = getCollectionBySlug(slugifyCollection(title));
+            {(collections.length ? collections.map((c) => c.title) : collectionLinks).map((title) => {
+              const collection = collections.find((c) => c.slug === slugifyCollection(title));
 
               return (
                 <motion.div key={title} variants={fadeUp}>

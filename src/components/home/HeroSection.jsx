@@ -2,10 +2,15 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { formatCurrency, heroProduct } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
+import { formatCurrency } from "@/data/products";
 import { fadeUp, scaleIn, staggerContainer } from "@/lib/motion";
 
 export function HeroSection() {
+  const { products } = useCatalog();
+  const heroProduct = products[0];
+  if (!heroProduct) return null;
+
   return (
     <section className="relative min-h-[500px] overflow-hidden bg-[#151515] text-white sm:min-h-[560px] lg:min-h-[610px]">
       <motion.div

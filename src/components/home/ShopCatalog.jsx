@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/router";
 import { useEffect, useMemo, useState } from "react";
 import { ProductCard } from "@/components/ProductCard";
-import { formatCurrency, products as localProducts } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
+import { formatCurrency } from "@/data/products";
 import { easeOut, fadeIn, fadeUp, panelSlide, staggerContainer } from "@/lib/motion";
 
 const sortOptions = [
@@ -24,9 +25,11 @@ const colorOptions = Array.from(
 
 export function ShopCatalog({
   eyebrow = "Curated rack",
-  products = localProducts,
+  products: propProducts,
   title = "Shop dresses",
 }) {
+  const { products: contextProducts } = useCatalog();
+  const products = propProducts ?? contextProducts;
   const router = useRouter();
   const categories = useMemo(
     () => ["All", ...new Set(products.map((product) => product.category))],
@@ -42,8 +45,8 @@ export function ShopCatalog({
   );
   const priceRange = useMemo(
     () => ({
-      min: Math.min(...products.map((product) => product.price)),
-      max: Math.max(...products.map((product) => product.price)),
+      min: products.length ? Math.min(...products.map((product) => product.price)) : 0,
+      max: products.length ? Math.max(...products.map((product) => product.price)) : 0,
     }),
     [products],
   );

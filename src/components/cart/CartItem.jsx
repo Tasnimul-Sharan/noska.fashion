@@ -2,10 +2,12 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { formatCurrency, getProductBySlug } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
+import { formatCurrency } from "@/data/products";
 import { fadeUp } from "@/lib/motion";
 
 export function CartItem({ line, removeFromCart, updateCartItemOptions, updateQuantity }) {
+  const { getProductBySlug } = useCatalog();
   const product = getProductBySlug(line.slug);
 
   return (

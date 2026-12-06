@@ -2,27 +2,24 @@ import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { getCollectionBySlug, slugifyCollection } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
+import { slugifyCollection } from "@/data/products";
 import { fadeUp, staggerContainer, viewportOnce } from "@/lib/motion";
 
-function getCollectionCard(title) {
-  const collection = getCollectionBySlug(slugifyCollection(title));
-
-  return {
-    title: collection.title,
-    href: `/collections/${collection.slug}`,
-    image: collection.image,
-    count: `${collection.items.length} style${collection.items.length > 1 ? "s" : ""}`,
-  };
-}
-
-const edits = [
-  getCollectionCard("Eid Edit"),
-  getCollectionCard("Nine to Nine"),
-  getCollectionCard("Sunset Resort"),
-];
+const featuredTitles = ["Eid Edit", "Nine to Nine", "Sunset Resort"];
 
 export function Collections() {
+  const { collections } = useCatalog();
+  const edits = featuredTitles
+    .map((title) => collections.find((c) => c.slug === slugifyCollection(title)))
+    .filter(Boolean)
+    .map((collection) => ({
+      title: collection.title,
+      href: `/collections/${collection.slug}`,
+      image: collection.image,
+      count: `${collection.items.length} style${collection.items.length > 1 ? "s" : ""}`,
+    }));
+
   return (
     <motion.section
       id="collections"

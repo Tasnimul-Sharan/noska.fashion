@@ -1,13 +1,13 @@
-import { ArrowRight, Lock, Mail, Phone, UserPlus } from "lucide-react";
+import { AlertCircle, ArrowRight, Lock, Mail, Phone, UserPlus } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { Seo } from "@/components/Seo";
-import { demoCustomer, useCustomer } from "@/context/CustomerContext";
+import { useCustomer } from "@/context/CustomerContext";
 import { fadeUp, staggerContainer } from "@/lib/motion";
 
-const initialForm = { name: "", email: demoCustomer.email, phone: "", password: demoCustomer.password };
+const initialForm = { name: "", email: "", phone: "", password: "" };
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,18 +22,21 @@ export default function LoginPage() {
     if (hydrated && session) router.replace(getNextPath(router.query.next));
   }, [hydrated, router, session]);
 
-  const update = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+  const update = (key, value) => {
+    setForm((current) => ({ ...current, [key]: value }));
+    if (error) setError("");
+  };
   const changeMode = (mode) => {
     setAuthMode(mode);
     setError("");
-    setForm(mode === "login" ? initialForm : { name: "", email: "", phone: "", password: "" });
+    setForm(initialForm);
   };
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     setSubmitting(true);
     setError("");
-    const result = isRegister ? register(form) : login(form.email, form.password);
+    const result = isRegister ? await register(form) : await login(form.email, form.password);
     if (!result.ok) {
       setError(result.message);
       setSubmitting(false);
@@ -54,17 +57,21 @@ export default function LoginPage() {
         </motion.div>
 
         <motion.div className="rounded-lg border border-[#231f20]/12 bg-white p-5 shadow-[0_18px_60px_rgba(35,31,32,0.08)] sm:p-7" initial="hidden" animate="show" variants={staggerContainer}>
-          <motion.div variants={fadeUp}><span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#231f20] text-white">{isRegister ? <UserPlus size={19} /> : <Lock size={19} />}</span><h2 className="mt-5 text-2xl font-semibold">{isRegister ? "Create your account" : "Welcome back"}</h2><p className="mt-2 text-sm leading-6 text-[#231f20]/55">{isRegister ? "Create a mock customer profile for this storefront." : "Enter your account details to continue."}</p></motion.div>
+          <motion.div variants={fadeUp}><span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#231f20] text-white">{isRegister ? <UserPlus size={19} /> : <Lock size={19} />}</span><h2 className="mt-5 text-2xl font-semibold">{isRegister ? "Create your account" : "Welcome back"}</h2><p className="mt-2 text-sm leading-6 text-[#231f20]/55">{isRegister ? "Create a Noska customer account to track orders and save addresses." : "Enter your account details to continue."}</p></motion.div>
           <motion.div className="mt-6 grid grid-cols-2 gap-1 rounded-lg bg-[#231f20]/[0.04] p-1" variants={fadeUp}>{["login", "register"].map((mode) => <button key={mode} className={`h-10 rounded-md text-sm font-semibold capitalize ${authMode === mode ? "bg-[#231f20] text-white" : "text-[#231f20]/60"}`} type="button" onClick={() => changeMode(mode)}>{mode}</button>)}</motion.div>
           <motion.form className="mt-6 grid gap-4" variants={staggerContainer} onSubmit={submit}>
             {isRegister && <Field icon={UserPlus} label="Full name" type="text" value={form.name} onChange={(value) => update("name", value)} placeholder="Your full name" />}
             <Field icon={Mail} label="Email address" type="email" value={form.email} onChange={(value) => update("email", value)} placeholder="you@example.com" />
-            <Field icon={Lock} label="Password" type="password" value={form.password} onChange={(value) => update("password", value)} placeholder="Minimum 6 characters" />
+            <Field icon={Lock} label="Password" type="password" value={form.password} onChange={(value) => update("password", value)} placeholder={isRegister ? "Minimum 8 characters" : "Enter your password"} />
             {isRegister && <Field icon={Phone} label="Phone number" type="tel" value={form.phone} onChange={(value) => update("phone", value)} placeholder="+8801XXXXXXXXX" />}
-            {error && <p className="rounded-lg border border-[#231f20]/20 bg-[#231f20]/[0.04] px-3 py-2 text-sm font-medium" role="alert">{error}</p>}
+            {error && (
+              <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700" role="alert">
+                <AlertCircle size={17} className="mt-0.5 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
             <button className="focus-ring flex h-12 items-center justify-center gap-2 rounded-lg bg-[#231f20] px-5 text-sm font-semibold text-white disabled:opacity-60" type="submit" disabled={submitting}>{submitting ? "Please wait..." : isRegister ? "Create account" : "Login"}<ArrowRight size={16} /></button>
           </motion.form>
-          {!isRegister && <motion.div className="mt-5 rounded-lg border border-[#231f20]/12 bg-[#231f20]/[0.025] p-4 text-xs" variants={fadeUp}><p className="font-bold">Demo customer</p><p className="mt-2 text-[#231f20]/60">Email: <strong className="text-[#231f20]">{demoCustomer.email}</strong></p><p className="mt-1 text-[#231f20]/60">Password: <strong className="text-[#231f20]">{demoCustomer.password}</strong></p></motion.div>}
           <motion.p className="mt-5 text-center text-sm text-[#231f20]/55" variants={fadeUp}>Continue shopping instead? <Link href="/shop" className="font-semibold text-[#231f20]">Go to shop</Link></motion.p>
         </motion.div>
       </section>

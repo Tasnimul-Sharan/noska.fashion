@@ -2,9 +2,12 @@ import { ArrowRight, Layers3 } from "lucide-react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { formatCurrency, getCollectionGroups } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
+import { formatCurrency } from "@/data/products";
 
-export function CollectionsGrid({ collections = getCollectionGroups() }) {
+export function CollectionsGrid({ collections: propCollections }) {
+  const { collections: contextCollections } = useCatalog();
+  const collections = propCollections ?? contextCollections;
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">

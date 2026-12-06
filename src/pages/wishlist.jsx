@@ -4,15 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Seo } from "@/components/Seo";
+import { useCatalog } from "@/context/CatalogContext";
 import { useShop } from "@/context/ShopContext";
-import { formatCurrency, products } from "@/data/products";
+import { formatCurrency } from "@/data/products";
 import { fadeUp, staggerContainer } from "@/lib/motion";
 
 export default function WishlistPage() {
+  const { products } = useCatalog();
   const { wishlist } = useShop();
   const wishedProducts = useMemo(
     () => products.filter((product) => wishlist.includes(product.id)),
-    [wishlist],
+    [products, wishlist],
   );
 
   return (

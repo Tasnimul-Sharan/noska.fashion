@@ -4,43 +4,47 @@ import Image from "next/image";
 import Link from "next/link";
 import { Seo } from "@/components/Seo";
 import { NoskaStreetHero } from "@/components/home/NoskaStreetHero";
-import {
-  formatCurrency,
-  getProductBySlug,
-} from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
+import { formatCurrency } from "@/data/products";
 import { fadeIn, fadeUp, staggerContainer } from "@/lib/motion";
+import {
+  CATALOG_REVALIDATE_SECONDS,
+  getCatalogProducts,
+} from "@/lib/server/catalog";
 
-const streetProducts = [
+const streetSlugs = [
   "celeste-satin-midi",
   "aria-tailored-wrap",
   "iris-utility-shirt-dress",
   "mira-ribbed-polo-dress",
-]
-  .map((slug) => getProductBySlug(slug))
-  .filter(Boolean);
-
-const storyTiles = [
-  {
-    product: getProductBySlug("celeste-satin-midi"),
-    label: "City uniform",
-    className: "md:col-span-7 md:row-span-2",
-    imageClassName: "object-[50%_30%]",
-  },
-  {
-    product: getProductBySlug("aria-tailored-wrap"),
-    label: "After hours",
-    className: "md:col-span-5",
-    imageClassName: "object-[50%_28%]",
-  },
-  {
-    product: getProductBySlug("iris-utility-shirt-dress"),
-    label: "New movement",
-    className: "md:col-span-5",
-    imageClassName: "object-[50%_34%]",
-  },
-].filter((tile) => tile.product);
+];
 
 export default function NoskaStreetPage() {
+  const { getProductBySlug } = useCatalog();
+  const streetProducts = streetSlugs
+    .map((slug) => getProductBySlug(slug))
+    .filter(Boolean);
+
+  const storyTiles = [
+    {
+      product: getProductBySlug("celeste-satin-midi"),
+      label: "City uniform",
+      className: "md:col-span-7 md:row-span-2",
+      imageClassName: "object-[50%_30%]",
+    },
+    {
+      product: getProductBySlug("aria-tailored-wrap"),
+      label: "After hours",
+      className: "md:col-span-5",
+      imageClassName: "object-[50%_28%]",
+    },
+    {
+      product: getProductBySlug("iris-utility-shirt-dress"),
+      label: "New movement",
+      className: "md:col-span-5",
+      imageClassName: "object-[50%_34%]",
+    },
+  ].filter((tile) => tile.product);
   return (
     <>
       <Seo
@@ -227,4 +231,13 @@ export default function NoskaStreetPage() {
       </div>
     </>
   );
+}
+
+export async function getStaticProps() {
+  return {
+    props: {
+      products: await getCatalogProducts(),
+    },
+    revalidate: CATALOG_REVALIDATE_SECONDS,
+  };
 }

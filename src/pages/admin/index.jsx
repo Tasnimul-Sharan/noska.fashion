@@ -19,10 +19,10 @@ export default function AdminDashboard() {
       <PageHeading eyebrow="Overview" title="Good afternoon, Noska" description="A clear view of store performance and the work that needs attention today." actions={<Link href="/admin/products/new" className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#231f20] px-4 text-sm font-semibold text-white"><ShoppingBag size={16} /> Add product</Link>} />
 
       <section className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat icon={Banknote} label="Mock revenue" value={formatCurrency(revenue)} note="7 recent orders" />
+        <Stat icon={Banknote} label="Store revenue" value={formatCurrency(revenue)} note={`${orders.length} order(s) recorded`} />
         <Stat icon={PackageCheck} label="Active orders" value={activeOrders} note="Awaiting completion" />
         <Stat icon={ShoppingBag} label="Products" value={products.length} note={`${products.filter((item) => item.status === "Active").length} active`} />
-        <Stat icon={Users} label="Customers" value={customers.length} note="Mock customer profiles" />
+        <Stat icon={Users} label="Customers" value={customers.length} note="Registered customer profiles" />
       </section>
 
       <section className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,0.7fr)]">

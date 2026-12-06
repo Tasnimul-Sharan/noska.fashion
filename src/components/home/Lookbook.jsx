@@ -2,7 +2,7 @@ import { CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { products } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { fadeUp, scaleIn, staggerContainer, viewportOnce } from "@/lib/motion";
 
 const highlights = [
@@ -13,6 +13,9 @@ const highlights = [
 ];
 
 export function Lookbook() {
+  const { products } = useCatalog();
+  const featuredPair = [products[2], products[6]].filter(Boolean);
+
   return (
     <motion.section
       id="journal"
@@ -43,7 +46,7 @@ export function Lookbook() {
           </motion.div>
         </motion.div>
         <motion.div className="grid gap-4 sm:grid-cols-2" variants={staggerContainer}>
-          {[products[2], products[6]].map((product) => (
+          {featuredPair.map((product) => (
             <motion.div
               key={product.id}
               variants={fadeUp}

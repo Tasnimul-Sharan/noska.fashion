@@ -8,23 +8,32 @@ import { useCustomer } from "@/context/CustomerContext";
 import { useShop } from "@/context/ShopContext";
 import { fadeUp, staggerContainer } from "@/lib/motion";
 
-const initialForm = {
-  name: "",
-  email: "",
-  phone: "",
-  address: "",
-  city: "Dhaka",
-  note: "",
-};
-
 export default function CheckoutPage() {
-  const { session, addOrder } = useCustomer();
+  const { session, profile, addresses, refresh } = useCustomer();
   const { cart, subtotal, freeShippingThreshold, clearCart } = useShop();
-  const [form, setForm] = useState(initialForm);
+  const [formOverrides, setFormOverrides] = useState({});
   const [payment, setPayment] = useState("card");
   const [delivery, setDelivery] = useState("standard");
   const [order, setOrder] = useState(null);
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const defaultAddr = useMemo(
+    () => addresses.find((a) => a.isDefault) || addresses[0],
+    [addresses],
+  );
+
+  const form = useMemo(
+    () => ({
+      name: formOverrides.name ?? (session ? defaultAddr?.name || profile?.name || "" : ""),
+      email: formOverrides.email ?? (session ? profile?.email || "" : ""),
+      phone: formOverrides.phone ?? (session ? defaultAddr?.phone || profile?.phone || "" : ""),
+      address: formOverrides.address ?? (session ? defaultAddr?.address || "" : ""),
+      city: formOverrides.city ?? (session ? defaultAddr?.city || "Dhaka" : "Dhaka"),
+      note: formOverrides.note ?? "",
+    }),
+    [formOverrides, session, defaultAddr, profile],
+  );
 
   const shipping = useMemo(() => {
     if (subtotal >= freeShippingThreshold || subtotal === 0) return 0;
@@ -34,11 +43,12 @@ export default function CheckoutPage() {
   const total = subtotal + shipping;
 
   const updateField = (field, value) => {
-    setForm((current) => ({ ...current, [field]: value }));
+    setFormOverrides((current) => ({ ...current, [field]: value }));
   };
 
-  const placeOrder = (event) => {
+  const placeOrder = async (event) => {
     event.preventDefault();
+    if (submitting) return;
 
     if (cart.length === 0) {
       setError("Your bag is empty");
@@ -53,32 +63,40 @@ export default function CheckoutPage() {
       return;
     }
 
-    const orderNumber = `NS-${Math.floor(100000 + Math.random() * 900000)}`;
-    const confirmedOrder = {
-      number: orderNumber,
-      total,
-      email: form.email,
-      delivery,
-      payment,
-      items: cart.length,
-    };
-    setOrder(confirmedOrder);
-    if (session) {
-      addOrder({
-        id: orderNumber,
-        status: "Confirmed",
-        date: new Date().toISOString().slice(0, 10),
-        total,
-        payment: payment === "bkash" ? "bKash" : payment === "cod" ? "Cash on delivery" : "Card",
-        delivery: delivery === "express" ? "Express delivery" : "Standard delivery",
-        address: `${form.address}, ${form.city}`,
-        tracking: "Tracking will be assigned after dispatch",
-        timeline: ["Order placed", "Order confirmed"],
-        lines: cart.map((line) => ({ name: line.name, quantity: line.quantity, price: line.price })),
-      });
-    }
+    setSubmitting(true);
     setError("");
-    clearCart();
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contact: form,
+          payment,
+          delivery,
+          lines: cart.map((line) => ({
+            productId: line.productId,
+            size: line.size,
+            color: line.color,
+            quantity: line.quantity,
+          })),
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.message || "Could not place order. Please try again.");
+      }
+
+      setOrder(data);
+      clearCart();
+      if (session) {
+        await refresh();
+      }
+    } catch (err) {
+      setError(err?.message || "Could not place order. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (order) {
@@ -128,6 +146,7 @@ export default function CheckoutPage() {
             setDelivery={setDelivery}
             setPayment={setPayment}
             shipping={shipping}
+            submitting={submitting}
             subtotal={subtotal}
             total={total}
             updateField={updateField}

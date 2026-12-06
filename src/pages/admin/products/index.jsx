@@ -18,8 +18,10 @@ export default function AdminProductsPage() {
     return matchesQuery && (collection === "All" || product.collection === collection) && (status === "All" || product.status === status);
   }), [collection, products, query, status]);
 
-  const remove = (product) => {
-    if (window.confirm(`Delete ${product.name}? This only affects mock admin data.`)) deleteProduct(product.id);
+  const remove = async (product) => {
+    if (window.confirm(`Delete ${product.name}? This removes the product permanently.`)) {
+      await deleteProduct(product.id);
+    }
   };
 
   return (
@@ -41,7 +43,7 @@ export default function AdminProductsPage() {
           </div>
           <div className="divide-y divide-[#231f20]/10 md:hidden">{filtered.map((product) => <article key={product.id} className="p-4"><div className="flex gap-3"><Image src={product.image} alt="" width={64} height={80} className="h-20 w-16 rounded object-cover" /><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><div><h2 className="line-clamp-2 text-sm font-semibold">{product.name}</h2><p className="mt-1 text-xs text-[#231f20]/45">{product.id}</p></div><StatusBadge tone={product.status === "Active" ? "dark" : "soft"}>{product.status}</StatusBadge></div><p className="mt-2 text-xs">{product.stock} in stock · {formatCurrency(product.price)}</p></div></div><div className="mt-3 flex gap-2"><Link href={`/admin/products/${product.id}`} className="flex h-9 flex-1 items-center justify-center gap-2 rounded-lg border border-[#231f20]/15 text-xs font-semibold"><Edit3 size={14} /> Edit</Link><button className="flex h-9 w-10 items-center justify-center rounded-lg border border-[#231f20]/15" onClick={() => remove(product)} aria-label={`Delete ${product.name}`}><Trash2 size={14} /></button></div></article>)}</div>
           <Pagination count={filtered.length} label="products" />
-        </> : <EmptyState icon={query ? Search : PackageSearch} title="No products found" description="Adjust the search or filters to find a product in the mock catalog." />}
+        </> : <EmptyState icon={query ? Search : PackageSearch} title="No products found" description="Adjust the search or filters to find a matching product." />}
       </div>
     </AdminShell>
   );

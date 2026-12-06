@@ -1,4 +1,4 @@
-import { getCollectionGroups, products } from "@/data/products";
+import { getCatalogCollections, getCatalogProducts } from "@/lib/server/catalog";
 import { journalPosts } from "@/data/journal";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -12,7 +12,7 @@ function createUrlEntry(path, priority, changefreq = "weekly") {
     </url>`;
 }
 
-function createSitemap() {
+function createSitemap({ collections, products }) {
   const staticRoutes = [
     createUrlEntry("/", "1.0", "daily"),
     createUrlEntry("/shop", "0.9", "daily"),
@@ -22,7 +22,7 @@ function createSitemap() {
     createUrlEntry("/returns", "0.5", "monthly"),
   ];
 
-  const collectionRoutes = getCollectionGroups().map((collection) =>
+  const collectionRoutes = collections.map((collection) =>
     createUrlEntry(`/collections/${collection.slug}`, "0.8", "weekly"),
   );
   const productRoutes = products.map((product) =>
@@ -38,9 +38,14 @@ function createSitemap() {
   </urlset>`;
 }
 
-export function getServerSideProps({ res }) {
+export async function getServerSideProps({ res }) {
+  const [collections, products] = await Promise.all([
+    getCatalogCollections(),
+    getCatalogProducts(),
+  ]);
+
   res.setHeader("Content-Type", "text/xml");
-  res.write(createSitemap());
+  res.write(createSitemap({ collections, products }));
   res.end();
 
   return {

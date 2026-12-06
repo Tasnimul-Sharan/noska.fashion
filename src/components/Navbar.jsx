@@ -3,14 +3,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
+import { useCatalog } from "@/context/CatalogContext";
 import { useCustomer } from "@/context/CustomerContext";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { accessories } from "@/data/accessories";
-import {
-  formatCurrency,
-  getCollectionGroups,
-  products,
-} from "@/data/products";
+import { formatCurrency } from "@/data/products";
 import { easeOut, fadeIn, fadeUp, panelSlide, staggerContainer } from "@/lib/motion";
 
 const departments = ["WOMAN", "MAN", "ACCESSORIES"];
@@ -26,7 +23,7 @@ export function Navbar({
   const { hydrated, session } = useCustomer();
   const [activeDepartment, setActiveDepartment] = useState("WOMAN");
   const [isScrolled, setIsScrolled] = useState(false);
-  const collections = useMemo(() => getCollectionGroups(), []);
+  const { collections, products } = useCatalog();
   const featuredProducts = products.slice(0, 10);
   const accountHref = hydrated && session ? "/account" : "/login";
   const accountLabel = hydrated && session ? "Account" : "Login";

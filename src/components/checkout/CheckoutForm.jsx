@@ -16,6 +16,7 @@ export function CheckoutForm({
   setDelivery,
   setPayment,
   shipping,
+  submitting,
   subtotal,
   total,
   updateField,
@@ -50,6 +51,7 @@ export function CheckoutForm({
         cart={cart}
         error={error}
         shipping={shipping}
+        submitting={submitting}
         subtotal={subtotal}
         total={total}
       />

@@ -1,9 +1,10 @@
+import { AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { formatCurrency } from "@/data/products";
 import { fadeUp, staggerContainer } from "@/lib/motion";
 
-export function CheckoutOrderSummary({ cart, error, shipping, subtotal, total }) {
+export function CheckoutOrderSummary({ cart, error, shipping, submitting, subtotal, total }) {
   return (
     <motion.aside
       className="h-fit rounded-lg border border-[#e5ddd2] bg-white p-5"
@@ -45,12 +46,18 @@ export function CheckoutOrderSummary({ cart, error, shipping, subtotal, total })
         <span>Total</span>
         <span>{formatCurrency(total)}</span>
       </div>
-      {error && <p className="mt-3 text-sm text-[#231f20]">{error}</p>}
+      {error && (
+        <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700" role="alert">
+          <AlertCircle size={17} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
       <button
-        className="focus-ring mt-5 w-full rounded-lg bg-[#231f20] px-5 py-3 text-sm font-semibold text-white"
+        className="focus-ring mt-5 w-full rounded-lg bg-[#231f20] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
         type="submit"
+        disabled={submitting}
       >
-        Place order
+        {submitting ? "Placing order..." : "Place order"}
       </button>
     </motion.aside>
   );

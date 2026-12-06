@@ -2,12 +2,13 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
-import { products } from "@/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import { fadeUp, staggerContainer, viewportOnce } from "@/lib/motion";
 
-const featuredProducts = products.slice(0, 6);
-
 export function FeaturedProducts() {
+  const { products } = useCatalog();
+  const featuredProducts = products.slice(0, 6);
+
   return (
     <motion.section
       className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"

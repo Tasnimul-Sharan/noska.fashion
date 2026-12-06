@@ -1,15 +1,15 @@
-import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { Seo } from "@/components/Seo";
-import { demoAdmin, useAdmin } from "@/context/AdminContext";
+import { useAdmin } from "@/context/AdminContext";
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const { ready, session, login } = useAdmin();
-  const [email, setEmail] = useState(demoAdmin.email);
-  const [password, setPassword] = useState(demoAdmin.password);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -18,11 +18,11 @@ export default function AdminLoginPage() {
     if (ready && session) router.replace(getNextPath(router.query.next));
   }, [ready, router, session]);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setSubmitting(true);
     setError("");
-    const result = login(email, password);
+    const result = await login(email, password);
     if (!result.ok) {
       setError(result.message);
       setSubmitting(false);
@@ -43,7 +43,7 @@ export default function AdminLoginPage() {
             <p className="mt-5 max-w-lg text-sm leading-7 text-white/60">Manage products, collections, orders, stock and customers from a focused workspace built for daily retail operations.</p>
           </div>
           <div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-6 text-xs text-white/55">
-            <span>Next.js</span><span>Supabase ready</span><span>Cloudinary ready</span>
+            <span>Next.js</span><span>Neon Postgres</span><span>Cloudinary media</span>
           </div>
         </section>
 
@@ -53,26 +53,26 @@ export default function AdminLoginPage() {
             <div className="mt-10 lg:mt-0">
               <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#231f20] text-white"><LockKeyhole size={19} /></span>
               <h2 className="mt-5 text-3xl font-semibold">Admin sign in</h2>
-              <p className="mt-2 text-sm leading-6 text-[#231f20]/55">Use the demo credentials to enter the management workspace.</p>
+              <p className="mt-2 text-sm leading-6 text-[#231f20]/55">Sign in with your staff account to enter the management workspace.</p>
             </div>
 
             <form className="mt-8 grid gap-5" onSubmit={handleSubmit}>
               <Field icon={Mail} label="Email address">
-                <input className="min-w-0 flex-1 bg-transparent text-sm outline-none" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required />
+                <input className="min-w-0 flex-1 bg-transparent text-sm outline-none" type="email" value={email} onChange={(event) => { setEmail(event.target.value); if (error) setError(""); }} autoComplete="email" placeholder="admin@noska.com" required />
               </Field>
               <Field icon={LockKeyhole} label="Password" action={
                 <button type="button" className="flex h-8 w-8 items-center justify-center" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
               }>
-                <input className="min-w-0 flex-1 bg-transparent text-sm outline-none" type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required />
+                <input className="min-w-0 flex-1 bg-transparent text-sm outline-none" type={showPassword ? "text" : "password"} value={password} onChange={(event) => { setPassword(event.target.value); if (error) setError(""); }} autoComplete="current-password" required />
               </Field>
-              {error && <p className="rounded-lg border border-[#231f20]/20 bg-[#231f20]/[0.04] px-3 py-2 text-sm font-medium" role="alert">{error}</p>}
+              {error && (
+                <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700" role="alert">
+                  <AlertCircle size={17} className="mt-0.5 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
               <button className="h-12 rounded-lg bg-[#231f20] px-5 text-sm font-semibold text-white transition hover:bg-[#231f20]/90 disabled:opacity-60" type="submit" disabled={submitting}>{submitting ? "Signing in..." : "Sign in to admin"}</button>
             </form>
-
-            <div className="mt-6 rounded-lg border border-[#231f20]/12 bg-[#231f20]/[0.025] p-4 text-xs">
-              <p className="font-bold">Super Admin demo</p>
-              <div className="mt-2 grid grid-cols-[72px_1fr] gap-y-1 text-[#231f20]/60"><span>Email</span><strong className="text-[#231f20]">{demoAdmin.email}</strong><span>Password</span><strong className="text-[#231f20]">{demoAdmin.password}</strong><span>Access</span><strong className="text-[#231f20]">All permissions</strong></div>
-            </div>
           </div>
         </section>
       </main>

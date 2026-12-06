@@ -49,7 +49,40 @@ function mapProduct(row) {
   };
 }
 
-function groupProducts(products) {
+function groupProducts(rows) {
+  const grouped = new Map();
+
+  for (const row of rows) {
+    const product = mapProduct(row);
+    const key = product.collection;
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        title: key,
+        slug: row.collection_slug || slugifyCollection(key),
+        description:
+          row.collection_description ||
+          collectionDescriptions[key] ||
+          "A refined capsule from the Noska wardrobe.",
+        image: row.collection_image || product.image,
+        featured: Boolean(row.collection_featured),
+        items: [],
+      });
+    }
+    grouped.get(key).items.push(product);
+  }
+
+  return Array.from(grouped.values()).map((col) => ({
+    title: col.title,
+    slug: col.slug,
+    items: col.items,
+    categories: [...new Set(col.items.map((item) => item.category))],
+    lowestPrice: Math.min(...col.items.map((item) => item.price)),
+    image: col.image || col.items[0]?.image || "",
+    description: col.description,
+  }));
+}
+
+function groupLocalProducts(products) {
   return Array.from(
     products.reduce((groups, product) => {
       const current = groups.get(product.collection) || [];
@@ -69,15 +102,19 @@ function groupProducts(products) {
   }));
 }
 
-async function readProductsFromDatabase() {
+async function readActiveProductRows() {
   const sql = getDatabase();
-  const rows = await sql`
+  return sql`
     select
       p.id,
       p.slug,
       p.name,
       p.category,
       c.title as collection,
+      c.slug as collection_slug,
+      c.description as collection_description,
+      c.image_url as collection_image,
+      c.featured as collection_featured,
       p.price,
       p.old_price,
       p.rating,
@@ -95,11 +132,9 @@ async function readProductsFromDatabase() {
       p.description
     from public.products p
     join public.collections c on c.id = p.collection_id
-    where p.published = true and c.published = true
+    where p.status = 'Active' and c.status = 'Active'
     order by p.sort_order asc, p.created_at desc
   `;
-
-  return rows.map(mapProduct);
 }
 
 export async function getCatalogProducts() {
@@ -108,8 +143,8 @@ export async function getCatalogProducts() {
   }
 
   try {
-    const products = await readProductsFromDatabase();
-    return products.length > 0 ? products : localProducts;
+    const rows = await readActiveProductRows();
+    return rows.map(mapProduct);
   } catch (error) {
     console.error("Catalog database read failed; using local catalog fallback.", error);
     return localProducts;
@@ -122,10 +157,34 @@ export async function getCatalogProductBySlug(slug) {
 }
 
 export async function getCatalogCollections() {
-  return groupProducts(await getCatalogProducts());
+  if (!hasDatabaseConfig()) {
+    return groupLocalProducts(localProducts);
+  }
+
+  try {
+    const rows = await readActiveProductRows();
+    return groupProducts(rows);
+  } catch (error) {
+    console.error("Collections database read failed; using local catalog fallback.", error);
+    return groupLocalProducts(localProducts);
+  }
 }
 
 export async function getCatalogCollectionBySlug(slug) {
   const collections = await getCatalogCollections();
   return collections.find((collection) => collection.slug === slug) || null;
+}
+
+export async function revalidateCatalog(res, extraPaths = []) {
+  if (!res || typeof res.revalidate !== "function") return;
+  const targets = [...new Set(["/", "/shop", "/collections", ...extraPaths])];
+  await Promise.all(
+    targets.map(async (targetPath) => {
+      try {
+        await res.revalidate(targetPath);
+      } catch (error) {
+        console.warn("Revalidate skipped for path:", targetPath, error?.message || "");
+      }
+    }),
+  );
 }

@@ -1,110 +1,208 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 const CustomerContext = createContext(null);
-const STORAGE_KEY = "noska-customer-store";
 
-export const demoCustomer = {
-  email: "customer@noska.com",
-  password: "customer123",
-};
+const EMPTY_PREFERENCES = { email: true, sms: false, whatsapp: true };
+const EMPTY_PROFILE = { id: "", name: "", email: "", phone: "", birthday: "", tier: "Member" };
 
-const demoProfile = {
-  id: "CUS-1042",
-  name: "Nadia Rahman",
-  email: demoCustomer.email,
-  phone: "+880 1712 345678",
-  birthday: "1997-08-18",
-  tier: "Premium",
-};
-
-const initialState = {
-  session: null,
-  accounts: [{ ...demoProfile, password: demoCustomer.password }],
-  profile: demoProfile,
-  addresses: [
-    { id: "address-1", label: "Home", name: "Nadia Rahman", phone: "+880 1712 345678", address: "House 18, Road 7, Banani", city: "Dhaka", postcode: "1213", isDefault: true },
-    { id: "address-2", label: "Office", name: "Nadia Rahman", phone: "+880 1712 345678", address: "Gulshan Avenue, Gulshan 1", city: "Dhaka", postcode: "1212", isDefault: false },
-  ],
-  preferences: { email: true, sms: false, whatsapp: true },
-  orders: [
-    { id: "NS-482913", status: "In transit", date: "2026-08-28", total: 15400, payment: "bKash", delivery: "Express delivery", address: "Banani, Dhaka", tracking: "NSK-PTH-849201", timeline: ["Order placed", "Payment verified", "Packed", "Out for delivery"], lines: [{ name: "Celeste Satin Midi", quantity: 1, price: 7800 }, { name: "Zuri Print Shirt Dress", quantity: 1, price: 5900 }] },
-    { id: "NS-391028", status: "Delivered", date: "2026-07-19", total: 11800, payment: "Cash on delivery", delivery: "Standard delivery", address: "Banani, Dhaka", tracking: "NSK-RDX-731028", timeline: ["Order placed", "Packed", "Out for delivery", "Delivered"], lines: [{ name: "Noor Embroidered Anarkali", quantity: 1, price: 11800 }] },
-  ],
-};
-
-function readStore() {
-  if (typeof window === "undefined") return initialState;
-  try {
-    const value = window.localStorage.getItem(STORAGE_KEY);
-    return value ? { ...initialState, ...JSON.parse(value) } : initialState;
-  } catch {
-    return initialState;
+async function customerFetch(url, options = {}) {
+  const headers = { ...options.headers };
+  if (options.body && !(options.body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
   }
+  let response;
+  try {
+    response = await fetch(url, {
+      credentials: "same-origin",
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new Error("Unable to connect to the server. Please try again.");
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.message || "Request failed.");
+    error.status = response.status;
+    throw error;
+  }
+  return data;
 }
 
 export function CustomerProvider({ children }) {
-  const [store, setStore] = useState(initialState);
   const [hydrated, setHydrated] = useState(false);
+  const [session, setSession] = useState(null);
+  const [profile, setProfile] = useState(EMPTY_PROFILE);
+  const [addresses, setAddresses] = useState([]);
+  const [preferences, setPreferences] = useState(EMPTY_PREFERENCES);
+  const [orders, setOrders] = useState([]);
 
-  useEffect(() => {
-    let active = true;
-    queueMicrotask(() => {
-      if (!active) return;
-      setStore(readStore());
-      setHydrated(true);
-    });
-    return () => { active = false; };
+  const refresh = useCallback(async () => {
+    try {
+      const data = await customerFetch("/api/customer/me");
+      setSession(data.profile);
+      setProfile(data.profile);
+      setAddresses(data.addresses || []);
+      setPreferences(data.preferences || EMPTY_PREFERENCES);
+      setOrders(data.orders || []);
+      return { ok: true };
+    } catch {
+      setSession(null);
+      setProfile(EMPTY_PROFILE);
+      setAddresses([]);
+      setPreferences(EMPTY_PREFERENCES);
+      setOrders([]);
+      return { ok: false };
+    }
   }, []);
 
   useEffect(() => {
-    if (hydrated) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-  }, [hydrated, store]);
+    let active = true;
+    (async () => {
+      await refresh();
+      if (active) setHydrated(true);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [refresh]);
 
-  const login = (email, password) => {
-    const account = store.accounts.find((item) => item.email.toLowerCase() === email.trim().toLowerCase() && item.password === password);
-    if (!account) return { ok: false, message: "Email or password is incorrect." };
-    const { password: _password, ...session } = account;
-    setStore((current) => ({ ...current, session, profile: session }));
-    return { ok: true };
+  const login = async (email, password) => {
+    try {
+      await customerFetch("/api/customer/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+      await refresh();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err.message || "Sign in failed. Please try again." };
+    }
   };
 
-  const register = ({ name, email, phone, password }) => {
-    const cleanEmail = email.trim().toLowerCase();
-    if (store.accounts.some((item) => item.email.toLowerCase() === cleanEmail)) return { ok: false, message: "An account already exists with this email." };
-    if (password.length < 6) return { ok: false, message: "Password must be at least 6 characters." };
-    const account = { id: `CUS-${Date.now()}`, name: name.trim(), email: cleanEmail, phone: phone.trim(), birthday: "", tier: "Member", password };
-    const { password: _password, ...session } = account;
-    setStore((current) => ({ ...current, accounts: [...current.accounts, account], session, profile: session, addresses: [], orders: [] }));
-    return { ok: true };
+  const register = async ({ name, email, phone, password }) => {
+    try {
+      await customerFetch("/api/customer/register", {
+        method: "POST",
+        body: JSON.stringify({ name, email, phone, password }),
+      });
+      await refresh();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err.message || "Could not create account." };
+    }
   };
 
-  const logout = () => setStore((current) => ({ ...current, session: null }));
+  const logout = async () => {
+    try {
+      await customerFetch("/api/customer/logout", { method: "POST" });
+    } catch {}
+    setSession(null);
+    setProfile(EMPTY_PROFILE);
+    setAddresses([]);
+    setPreferences(EMPTY_PREFERENCES);
+    setOrders([]);
+  };
 
-  const updateProfile = (profile) => setStore((current) => ({
-    ...current,
-    profile,
-    session: { ...current.session, ...profile },
-    accounts: current.accounts.map((account) => account.id === profile.id ? { ...account, ...profile } : account),
-  }));
+  const updateProfile = async (nextProfile) => {
+    try {
+      const data = await customerFetch("/api/customer/profile", {
+        method: "PATCH",
+        body: JSON.stringify(nextProfile),
+      });
+      setProfile(data.profile);
+      setSession(data.profile);
+      return { ok: true, profile: data.profile };
+    } catch (err) {
+      return { ok: false, message: err.message };
+    }
+  };
 
-  const saveAddress = (address) => setStore((current) => {
-    const next = { ...address, id: address.id || `address-${Date.now()}` };
-    let addresses = current.addresses.some((item) => item.id === next.id) ? current.addresses.map((item) => item.id === next.id ? next : item) : [...current.addresses, next];
-    if (next.isDefault || addresses.length === 1) addresses = addresses.map((item) => ({ ...item, isDefault: item.id === next.id }));
-    return { ...current, addresses };
-  });
+  const saveAddress = async (address) => {
+    try {
+      const isEdit = Boolean(address.id);
+      const data = await customerFetch(
+        isEdit ? `/api/customer/addresses/${address.id}` : "/api/customer/addresses",
+        {
+          method: isEdit ? "PATCH" : "POST",
+          body: JSON.stringify(address),
+        },
+      );
+      const saved = data.address;
+      setAddresses((current) => {
+        let next = isEdit
+          ? current.map((item) => (item.id === saved.id ? saved : item))
+          : [...current, saved];
+        if (saved.isDefault) {
+          next = next.map((item) => ({ ...item, isDefault: item.id === saved.id }));
+        }
+        return next;
+      });
+      return { ok: true, address: saved };
+    } catch (err) {
+      return { ok: false, message: err.message };
+    }
+  };
 
-  const deleteAddress = (id) => setStore((current) => {
-    const remaining = current.addresses.filter((item) => item.id !== id);
-    if (remaining.length && !remaining.some((item) => item.isDefault)) remaining[0] = { ...remaining[0], isDefault: true };
-    return { ...current, addresses: remaining };
-  });
+  const deleteAddress = async (id) => {
+    try {
+      await customerFetch(`/api/customer/addresses/${id}`, { method: "DELETE" });
+      await refresh();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err.message };
+    }
+  };
 
-  const setDefaultAddress = (id) => setStore((current) => ({ ...current, addresses: current.addresses.map((item) => ({ ...item, isDefault: item.id === id })) }));
-  const updatePreference = (key, value) => setStore((current) => ({ ...current, preferences: { ...current.preferences, [key]: value } }));
-  const addOrder = (order) => setStore((current) => ({ ...current, orders: [order, ...current.orders] }));
+  const setDefaultAddress = async (id) => {
+    try {
+      await customerFetch(`/api/customer/addresses/${id}/default`, { method: "POST" });
+      setAddresses((current) =>
+        current.map((item) => ({ ...item, isDefault: item.id === id })),
+      );
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err.message };
+    }
+  };
 
-  return <CustomerContext.Provider value={{ hydrated, session: store.session, profile: store.profile, addresses: store.addresses, preferences: store.preferences, orders: store.orders, login, register, logout, updateProfile, saveAddress, deleteAddress, setDefaultAddress, updatePreference, addOrder }}>{children}</CustomerContext.Provider>;
+  const updatePreference = async (key, value) => {
+    setPreferences((current) => ({ ...current, [key]: value }));
+    try {
+      const data = await customerFetch("/api/customer/preferences", {
+        method: "PATCH",
+        body: JSON.stringify({ [key]: value }),
+      });
+      setPreferences(data.preferences);
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err.message };
+    }
+  };
+
+  return (
+    <CustomerContext.Provider
+      value={{
+        hydrated,
+        session,
+        profile,
+        addresses,
+        preferences,
+        orders,
+        refresh,
+        login,
+        register,
+        logout,
+        updateProfile,
+        saveAddress,
+        deleteAddress,
+        setDefaultAddress,
+        updatePreference,
+      }}
+    >
+      {children}
+    </CustomerContext.Provider>
+  );
 }
 
 export function useCustomer() {

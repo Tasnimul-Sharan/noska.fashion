@@ -3,8 +3,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
+import { useCatalog } from "@/context/CatalogContext";
 import { useShop } from "@/context/ShopContext";
-import { formatCurrency, getProductBySlug } from "@/data/products";
+import { formatCurrency } from "@/data/products";
 import { fadeIn, fadeUp, panelSlide, staggerContainer } from "@/lib/motion";
 
 export function CartPanel({ open, onClose }) {
@@ -151,6 +152,7 @@ function CartPanelLine({
   updateCartItemOptions,
   updateQuantity,
 }) {
+  const { getProductBySlug } = useCatalog();
   const product = getProductBySlug(line.slug);
 
   return (
