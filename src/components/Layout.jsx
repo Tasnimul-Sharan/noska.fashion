@@ -12,8 +12,7 @@ export function Layout({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const isEditorial =
-    router.pathname === "/" || router.pathname === "/noska-street";
+  const isEditorial = router.pathname === "/";
 
   useEffect(() => {
     const closePanels = () => {

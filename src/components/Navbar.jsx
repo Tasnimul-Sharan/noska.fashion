@@ -85,9 +85,6 @@ export function Navbar({
             <Link href="/collections" className="hidden sm:inline">
               Collections
             </Link>
-            <Link href="/noska-street" className="hidden lg:inline">
-              Noska Street
-            </Link>
             <Link href="/wishlist" className="hidden sm:inline">
               Wishlist
             </Link>
@@ -185,9 +182,6 @@ export function Navbar({
                       </Link>
                       <Link href="/collections" onClick={onMobileClose}>
                         Collections
-                      </Link>
-                      <Link href="/noska-street" onClick={onMobileClose}>
-                        Noska Street
                       </Link>
                       <Link href="/wishlist" onClick={onMobileClose}>
                         Wishlist
