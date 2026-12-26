@@ -8,6 +8,7 @@ import { CustomerProvider } from "@/context/CustomerContext";
 import { ShopProvider } from "@/context/ShopContext";
 import { useLenis } from "@/Hooks/useLenis";
 import { easeOut } from "@/lib/motion";
+import "lenis/dist/lenis.css";
 import "@/styles/globals.css";
 
 export default function App({ Component, pageProps }) {

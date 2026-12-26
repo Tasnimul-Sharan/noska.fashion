@@ -102,7 +102,9 @@ function groupLocalProducts(products) {
   }));
 }
 
-async function readActiveProductRows() {
+const globalForCatalog = globalThis;
+
+function queryActiveProductRows() {
   const sql = getDatabase();
   return sql`
     select
@@ -135,6 +137,24 @@ async function readActiveProductRows() {
     where p.status = 'Active' and c.status = 'Active'
     order by p.sort_order asc, p.created_at desc
   `;
+}
+
+async function readActiveProductRows() {
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    if (!globalForCatalog.__noskaBuildCatalogRowsPromise) {
+      globalForCatalog.__noskaBuildCatalogRowsPromise = queryActiveProductRows().then(
+        (rows) => ({ ok: true, rows }),
+        (error) => ({ ok: false, error }),
+      );
+    }
+    const result = await globalForCatalog.__noskaBuildCatalogRowsPromise;
+    if (!result.ok) {
+      throw result.error;
+    }
+    return result.rows;
+  }
+
+  return queryActiveProductRows();
 }
 
 export async function getCatalogProducts() {

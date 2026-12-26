@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    webpackBuildWorker: false,
+    workerThreads: false,
+    cpus: 1,
+  },
   images: {
     unoptimized: true,
     remotePatterns: [
