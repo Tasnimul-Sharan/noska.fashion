@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Head from "next/head";
 import { useRouter } from "next/router";
+import { ComingSoonScreen } from "@/components/ComingSoonScreen";
 import { Layout } from "@/components/Layout";
 import { AdminProvider } from "@/context/AdminContext";
 import { CatalogProvider } from "@/context/CatalogContext";
@@ -8,6 +9,7 @@ import { CustomerProvider } from "@/context/CustomerContext";
 import { ShopProvider } from "@/context/ShopContext";
 import { useLenis } from "@/Hooks/useLenis";
 import { easeOut } from "@/lib/motion";
+import { SITE_COMING_SOON } from "@/lib/siteLock";
 import "lenis/dist/lenis.css";
 import "@/styles/globals.css";
 
@@ -15,6 +17,10 @@ export default function App({ Component, pageProps }) {
   const router = useRouter();
 
   useLenis();
+
+  if (SITE_COMING_SOON) {
+    return <ComingSoonScreen />;
+  }
 
   if (Component.adminPage) {
     return (
